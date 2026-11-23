@@ -5,7 +5,7 @@
  * empty programme / vacancy / testimonial / article lists show honest states or are hidden.
  */
 const { h } = require('../security');
-const { picture, photo, programmeCard, articleCard, formatDate } = require('./components');
+const { picture, photo, programmeCard, programmesHighlight, articleCard, formatDate } = require('./components');
 
 const DIMENSIONS = [
   ['personal', 'Spoken English & Communication Skills', 'Find your voice.'],
@@ -120,27 +120,14 @@ function home(ctx, { programmes, vacancies, testimonials, articles }) {
   const programmesBlock = programmes.length
     ? `<div class="pub-grid">${programmes.slice(0, 4).map(programmeCard).join('')}</div>
        ${programmes.length > 4 ? '<div class="center-row"><a class="pill-btn pill-btn--navy" href="/programmes">All programmes →</a></div>' : ''}`
-    : `<div class="pub-grid">
-        <article class="pub-card reveal">
-          <div class="pub-card__media">${photo(img.programmes)}</div>
-          <div class="pub-card__chips"><span class="chip chip--coming_soon">Coming soon</span></div>
-          <h3 class="pub-card__title">Our first programmes are being designed now</h3>
-          <p class="pub-card__text">Programme details will be published here once they are confirmed.</p>
-        </article>
-        <article class="pub-card pub-card--cta reveal" style="--d:.1s">
-          <p class="tiny-label">Stay informed</p>
-          <h3 class="pub-card__title">Be the first to know when enrolment opens</h3>
-          <p class="pub-card__text">Leave your details and we will contact you as soon as programmes are announced.</p>
-          <a class="pill-btn pill-btn--navy" href="/contact?topic=programmes" data-track="programme_interest">Register your interest →</a>
-        </article>
-      </div>`;
+    : programmesHighlight(img.programmes, { reveal: true });
 
   const vacancyBlock = vacancies.length
     ? vacancies.slice(0, 4).map((v) => `<li><a href="/careers/${h(v.slug)}" data-track="vacancy_view" data-track-item="${h(v.slug)}">
         <span class="t">${h(v.title)}</span>
         <span class="m">${[v.employment_type, v.location, v.deadline ? 'Closes ' + formatDate(v.deadline) : ''].filter(Boolean).map(h).join(' · ')}</span>
         <span class="circle-arrow" aria-hidden="true">→</span></a></li>`).join('')
-    : `<li class="empty">New roles will be announced here soon.${s.eoi_enabled ? ' You can already send us an expression of interest.' : ''}</li>`;
+    : `<li class="empty">Passionate about teaching and young people? <a href="/contact?topic=careers">Introduce yourself</a> and we will be in touch as roles open.</li>`;
 
   const stories = testimonials.length ? `
 <section class="stories" aria-labelledby="stories-title">
@@ -202,7 +189,7 @@ ${luxHero(s, line1Count)}
 </div>
 
 <section class="cine-split" id="journey" aria-labelledby="journey-title">
-  <div class="cine-split__media">${photo(img.journey2, { sizes: '50vw' })}</div>
+  <div class="cine-split__media">${photo(img.journey, { sizes: '50vw' })}</div>
   <div class="cine-split__text">
     <p class="tiny-label">The Rockford journey</p>
     <h2 class="big-title" id="journey-title" data-split>${h(s.home_journey_statement)}</h2>
@@ -250,7 +237,7 @@ ${luxHero(s, line1Count)}
 ${stories}
 
 <section class="cine-split cine-split--rev" id="careers" aria-labelledby="careers-title">
-  <div class="cine-split__media">${photo(img.careers, { sizes: '50vw' })}</div>
+  <div class="cine-split__media">${photo(img.careersHome, { sizes: '50vw' })}</div>
   <div class="cine-split__text">
     <p class="tiny-label">Careers · Join our team</p>
     <h2 class="big-title" id="careers-title" data-split>${h(s.home_careers_title)}</h2>

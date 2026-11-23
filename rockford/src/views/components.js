@@ -61,6 +61,27 @@ function vacancyCard(v) {
   </li>`;
 }
 
+/**
+ * What programmes offer: shown while no individual programme is published yet, so the page always
+ * tells visitors something positive. Used by the home page and the Programmes page (each with its own photo).
+ */
+function programmesHighlight(img, { reveal = false, heading = 'h3' } = {}) {
+  const rv = reveal ? ' reveal' : '';
+  return `<div class="pub-grid">
+        <article class="pub-card${rv}">
+          <div class="pub-card__media">${photo(img)}</div>
+          <div class="pub-card__chips"><span class="pill pill--outline">/Practical learning</span></div>
+          <${heading} class="pub-card__title">Learn English by using it</${heading}>
+          <p class="pub-card__text">Rockford programmes build spoken English, communication skills and confidence through discussion, presentations and role-play, with feedback at every step.</p>
+        </article>
+        <article class="pub-card pub-card--cta${rv}"${reveal ? ' style="--d:.1s"' : ''}>
+          <p class="tiny-label">Start your journey</p>
+          <${heading} class="pub-card__title">Find the programme that fits your goals</${heading}>
+          <p class="pub-card__text">Tell us where you want to get to, whether that is university, interviews or your first job, and our team will guide you to the right programme.</p>
+          <a class="pill-btn pill-btn--navy" href="/contact?topic=programmes" data-track="programme_interest">Talk to our team →</a>
+        </article>
+      </div>`;
+}
 /** Job flyer card: an image, a PDF or typed words (all values escaped; file URLs come from flyerUrl()). */
 function flyerCard(f) {
   const url = f.file ? flyerUrl(f.file) : '';
@@ -130,4 +151,4 @@ function errorSummary(errors) {
   return `<div class="form-alert" role="alert" tabindex="-1" id="form-errors"><p><strong>${errors.form ? h(errors.form) : 'Please check the form.'}</strong></p>${keys.filter((k) => k !== 'form').length ? `<ul>${keys.filter((k) => k !== 'form').map((k) => `<li><a href="#f-${h(k)}">${h(errors[k])}</a></li>`).join('')}</ul>` : ''}</div>`;
 }
 
-module.exports = { picture, photo, pill, programmeCard, vacancyCard, flyerCard, articleCard, formatDate, field, antiSpam, errorSummary, AVAILABILITY };
+module.exports = { picture, photo, pill, programmeCard, vacancyCard, flyerCard, programmesHighlight, articleCard, formatDate, field, antiSpam, errorSummary, AVAILABILITY };

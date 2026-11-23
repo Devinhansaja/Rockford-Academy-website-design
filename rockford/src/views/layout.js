@@ -119,7 +119,9 @@ function page(ctx, o) {
   const introScript = o.intro
     ? `<script nonce="${h(ctx.nonce)}">(function(d){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro');setTimeout(function(){d.classList.add('intro-play')},2500)})(document.documentElement)</script>`
     : '';
-  return `<!doctype html>
+  // Loading screen: shown until the whole page (images included) has loaded, then fades out. Needs no other script;
+  // visitors without JavaScript never see it (it is hidden unless the <html> element gets the "is-loading" class).
+  const loaderScript = `<script nonce="${h(ctx.nonce)}">(function(d,w){d.classList.add('is-loading');var min=900,t0=Date.now(),done=false;try{if(sessionStorage.getItem('rf_seen'))min=250;sessionStorage.setItem('rf_seen','1')}catch(e){}function finish(){if(done)return;done=true;setTimeout(function(){d.classList.add('is-leaving');setTimeout(function(){d.classList.remove('is-loading','is-leaving')},700)},Math.max(0,min-(Date.now()-t0)))}if(document.readyState==='complete')finish();else w.addEventListener('load',finish);setTimeout(finish,8000)})(document.documentElement,window)</script>`;  return `<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -143,13 +145,16 @@ ${s.search_console_verification ? `<meta name="google-site-verification" content
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@300;400;500;600&family=Instrument+Serif&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/main.css?v=13">
+<link rel="preload" as="image" href="/assets/brand/rockford-logo.webp?v=2" type="image/webp">
+<link rel="stylesheet" href="/assets/css/main.css?v=14">
+${loaderScript}
 ${introScript}
 ${analyticsHead(ctx)}
 ${ld}
 <script src="/assets/js/main.js?v=5" defer></script>
 </head>
 <body class="${h([o.bodyClass, announcement(s) ? 'has-announce' : ''].filter(Boolean).join(' '))}">
+<div class="preloader" aria-hidden="true"><div class="preloader__inner"><img class="preloader__logo" src="/assets/brand/rockford-logo.webp?v=2" width="640" height="783" alt=""><span class="preloader__bar"><i></i></span></div></div>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true" data-progress></div>
 ${header(ctx, o.current)}

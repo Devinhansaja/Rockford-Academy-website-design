@@ -631,7 +631,7 @@ test('admin panel', async (t) => {
     assert.equal(r.status, 303);
 
     const im = settingsDefaults.images; const img = {};
-    for (const k of ['hero', 'journey1', 'journey2', 'journey3', 'programmes', 'about', 'approach', 'careers']) {
+    for (const k of ['hero', 'journey', 'programmes', 'programmesPage', 'about', 'approach', 'careers', 'careersHome']) {
       img[`img_${k}_src`] = im[k].src; img[`img_${k}_alt`] = im[k].alt; if (k !== 'hero') img[`img_${k}_stock`] = '1';
     }
     im.gallery.forEach((g, i) => { img[`gal_${i}_label`] = g.label; img[`gal_${i}_src`] = g.src; img[`gal_${i}_alt`] = g.alt; img[`gal_${i}_stock`] = '1'; });

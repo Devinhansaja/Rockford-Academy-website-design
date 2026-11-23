@@ -295,9 +295,8 @@ const HOME_LABELS = {
 const HOME_KEYS = Object.keys(settings.DEFAULTS).filter((k) => k.startsWith('home_'));
 
 const IMAGE_SLOTS = [
-  ['hero', 'Homepage hero'], ['journey1', 'Journey – step 1'], ['journey2', 'Journey – step 2'], ['journey3', 'Journey – step 3'],
-  ['programmes', 'Programmes section'], ['about', 'About section'],
-  ['approach', 'Our approach'], ['careers', 'Careers section'],
+  ['hero', 'Homepage hero (fallback)'], ['journey', 'Homepage: The Rockford journey'], ['programmes', 'Homepage: Programmes'], ['programmesPage', 'Programmes page'],
+  ['about', 'About page'], ['approach', 'Our approach page'], ['careers', 'Careers page'], ['careersHome', 'Homepage: Careers'],
 ];
 const GALLERY_COUNT = 4;
 const stockHint = 'Shows an “Illustrative photo” label on the website. Untick once you replace it with a real Rockford photo.';

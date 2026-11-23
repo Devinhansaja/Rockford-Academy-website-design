@@ -4,7 +4,7 @@ const config = require('../config');
 const { h, safeUrl } = require('../security');
 const md = require('../markdown');
 const { pageHero } = require('./layout');
-const { photo, pill, programmeCard, vacancyCard, flyerCard, articleCard, formatDate, field, antiSpam, errorSummary, AVAILABILITY } = require('./components');
+const { photo, pill, programmeCard, programmesHighlight, vacancyCard, flyerCard, articleCard, formatDate, field, antiSpam, errorSummary, AVAILABILITY } = require('./components');
 const { DIMENSIONS, PRINCIPLES } = require('./home');
 
 const listItems = (arr) => (arr || []).filter(Boolean).map((x) => `<li>${h(x)}</li>`).join('');
@@ -121,12 +121,7 @@ function programmes(ctx, { list }) {
   const showFilters = list.length >= (s.programme_filter_threshold || 4);
   const body = list.length
     ? `${showFilters ? filters(list, 'programme-list', 'Filter programmes') : ''}<div class="pub-grid" id="programme-list">${list.map(programmeCard).join('')}</div>`
-    : `<div class="pub-grid">
-        <article class="pub-card"><div class="pub-card__media">${photo(img.programmes)}</div><span class="pill pill--outline">/Coming soon</span>
-          <h2 class="pub-card__title">Our first programmes are being designed now</h2><p class="pub-card__text">Programme details will be published here once they are confirmed.</p></article>
-        <article class="pub-card pub-card--cta"><h2 class="pub-card__title">Be the first to know when enrolment opens</h2><p class="pub-card__text">Leave your details and we will contact you as soon as programmes are announced.</p>
-          <a class="pill-btn pill-btn--navy" href="/contact?topic=programmes" data-track="programme_interest">Register your interest ↗</a></article>
-      </div>`;
+    : programmesHighlight(img.programmesPage, { heading: 'h2' });
   return `${pageHero({ label: 'Programmes', title: s.home_programmes_title, intro: s.home_programmes_intro })}
 <section class="section-pad"><div class="wrap">${body}</div></section>
 <section class="develop"><div class="wrap">
@@ -232,9 +227,9 @@ function careers(ctx, { vacancies, flyers = [], form }) {
 
 <section class="careers surface-light" id="vacancies"><svg class="fan fan--corner" viewBox="0 0 240 240" aria-hidden="true" data-fan></svg>
   <div class="wrap">
-    <div class="head-split"><h2 class="big-title reveal">Open positions</h2><p class="caps-sub reveal">${vacancies.length ? 'Select a role to read the full description and apply online.' : 'There are no open positions right now. New roles are published here first.'}</p></div>
+    <div class="head-split"><h2 class="big-title reveal">Open positions</h2><p class="caps-sub reveal">${vacancies.length ? 'Select a role to read the full description and apply online.' : 'Want to join our team? New roles are published here first.'}</p></div>
     ${vacancies.length ? filters(vacancies, 'vacancy-list', 'Filter vacancies') : ''}
-    <ul class="vacancies" id="vacancy-list">${vacancies.length ? vacancies.map(vacancyCard).join('') : `<li class="ev-card ev-card--empty"><div class="ev-card__top"><span class="ev-card__date">Open positions</span><span class="pill pill--outline">/Coming soon</span></div><h3 class="ev-card__title">New roles will be announced soon</h3><p class="ev-card__text">Please check back shortly.</p></li>`}</ul>
+    <ul class="vacancies" id="vacancy-list">${vacancies.length ? vacancies.map(vacancyCard).join('') : `<li class="ev-card ev-card--empty"><div class="ev-card__top"><span class="ev-card__date">Join our team</span><span class="pill pill--outline">/Careers</span></div><h3 class="ev-card__title">Passionate about teaching and young people?</h3><p class="ev-card__text">We are always glad to meet outstanding trainers and educators. Introduce yourself and we will be in touch as roles open.</p><a class="pill-btn pill-btn--navy pill-btn--sm" href="/contact?topic=careers">Introduce yourself →</a></li>`}</ul>
   </div>
 </section>
 
@@ -306,7 +301,7 @@ function contact(ctx, { programmes, form }) {
   return `${pageHero({ label: 'Contact', title: "Let's talk about what's next.", intro: 'Ask about programmes, careers or partnerships. We read every message.' })}
 <section class="section-pad"><div class="wrap contact-grid">
   <div class="contact-info">
-    ${rows.length ? `<dl class="facts facts--contact">${rows.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : '<p class="caps-sub">Our official contact details will be published here shortly. In the meantime, please use the form.</p>'}
+    ${rows.length ? `<dl class="facts facts--contact">${rows.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : '<p class="caps-sub">Send us a message using the form and a member of our team will get back to you personally.</p>'}
     ${social.length ? `<ul class="social social--dark">${social.map((x) => `<li><a class="pill-btn pill-btn--sm pill-btn--outline" href="${h(x.url)}" rel="noopener" target="_blank">${h(x.label)}</a></li>`).join('')}</ul>` : ''}
     ${map ? `<div class="map"><iframe src="${h(map)}" title="Map showing the Rockford Academy location" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>` : ''}
   </div>
@@ -318,7 +313,7 @@ function contact(ctx, { programmes, form }) {
 function news(ctx, { list }) {
   return `${pageHero({ label: 'News & insights', title: 'Ideas, updates and stories.', intro: 'News from Rockford Academy and practical insight on communication, confidence and opportunity.' })}
 <section class="section-pad"><div class="wrap">
-  ${list.length ? `${filters(list, 'article-list', 'Filter articles')}<div class="pub-grid pub-grid--3" id="article-list">${list.map(articleCard).join('')}</div>` : '<p class="caps-sub">The first articles are being written. Please check back soon.</p>'}
+  ${list.length ? `${filters(list, 'article-list', 'Filter articles')}<div class="pub-grid pub-grid--3" id="article-list">${list.map(articleCard).join('')}</div>` : '<p class="caps-sub">Practical tips, stories and news from Rockford on communication, confidence and career readiness will appear here.</p>'}
 </div></section>`;
 }
 

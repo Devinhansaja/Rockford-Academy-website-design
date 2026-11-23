@@ -89,16 +89,24 @@ function seedDemo() {
   q.run('INSERT INTO users (email, name, role, pass_hash, created_at) VALUES (?, ?, ?, ?, ?)', DEMO.email, 'Demo Admin', 'admin', security.hashPassword(DEMO.password), now());
   const t = now(); const day = 86400000;
   const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
-  const vac = (slug, title, summary, type, location, category, status, deadline) => q.run(
+  const vac = (slug, title, summary, type, location, category, status, deadline, description, responsibilities, qualifications) => q.run(
     `INSERT INTO vacancies (slug, title, summary, description, responsibilities, qualifications, employment_type, location, category, deadline, status, published_at, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    slug, title, summary, `${summary}\n\nThis is a sample vacancy used in the design preview.`,
-    JSON.stringify(['Plan and deliver engaging sessions', 'Support learners with feedback and encouragement']),
-    JSON.stringify(['Relevant degree or equivalent experience', 'Excellent spoken and written English']),
+    slug, title, summary, description, JSON.stringify(responsibilities), JSON.stringify(qualifications),
     type, location, category, deadline, status, t, t, t);
-  vac('english-tutor-sample', 'English Tutor (sample)', 'Teach spoken English and communication skills to young adults.', 'Full-time', 'Colombo', 'Teaching', 'open', iso(t + 45 * day));
-  vac('front-desk-executive-sample', 'Front Desk Executive (sample)', 'Welcome students and visitors and manage enquiries.', 'Part-time', 'Colombo', 'Operations', 'open', iso(t + 30 * day));
-  vac('programme-coordinator-sample', 'Programme Coordinator (sample)', 'Coordinate schedules, venues and learner support.', 'Full-time', 'Colombo', 'Operations', 'draft', '');
+  // Each sample role has its own description, duties and requirements (they must never read the same).
+  vac('english-tutor-sample', 'English Tutor (sample)', 'Teach spoken English and communication skills to young adults.', 'Full-time', 'Colombo', 'Teaching', 'open', iso(t + 45 * day),
+    'Rockford is looking for an engaging English tutor to lead interactive spoken English sessions for school leavers and young adults. You will plan lively, discussion-based lessons, coach learners through presentations and role-play, and give clear, encouraging feedback that builds real confidence.',
+    ['Plan and deliver interactive spoken English and communication sessions', 'Coach learners through presentations, debates and role-play', 'Give regular, constructive feedback on pronunciation, fluency and confidence', 'Track each learner’s progress and share it with the programme team', 'Help create practical, real-world learning materials'],
+    ['Degree in English, Education, Linguistics or a related field', 'A recognised English teaching qualification (TESOL, TEFL or equivalent) is preferred', 'At least 2 years’ experience teaching English to young adults', 'Excellent spoken and written English', 'A warm, motivating classroom presence']);
+  vac('front-desk-executive-sample', 'Front Desk Executive (sample)', 'Welcome students and visitors and manage enquiries.', 'Part-time', 'Colombo', 'Operations', 'open', iso(t + 30 * day),
+    'As the first face of Rockford, you will greet students, parents and visitors, answer enquiries by phone, email and WhatsApp, and keep our front office running smoothly. You will support admissions and class scheduling and make every first impression a welcoming one.',
+    ['Welcome students, parents and visitors in person', 'Respond to enquiries by phone, email and WhatsApp', 'Manage class bookings, timetables and attendance records', 'Support admissions and enrolment paperwork', 'Keep the reception area and student records organised'],
+    ['A-Levels or a diploma in business administration or a related field', 'At least 1 year of customer service or front-office experience', 'Clear, friendly communication in English and Sinhala or Tamil', 'Confident with email, spreadsheets and basic office software', 'Organised, punctual and a good team player']);
+  vac('programme-coordinator-sample', 'Programme Coordinator (sample)', 'Coordinate schedules, venues and learner support.', 'Full-time', 'Colombo', 'Operations', 'draft', '',
+    'The Programme Coordinator keeps every Rockford programme running on time. You will build timetables, book venues and equipment, support tutors with logistics and look after learners’ day-to-day questions so that sessions run smoothly from start to finish.',
+    ['Build and maintain programme timetables and venue bookings', 'Coordinate tutors, resources and equipment for each session', 'Be the first point of contact for learner questions and feedback', 'Prepare attendance, progress and completion reports', 'Plan intake dates and learner events with the management team'],
+    ['Degree or diploma in management, education or a related field', '2+ years’ experience coordinating programmes, events or courses', 'Strong planning, time-management and problem-solving skills', 'Confident with spreadsheets and scheduling tools', 'Excellent communication with learners, parents and staff']);
 
   const d = new Date(); const sub = `flyers/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   const assets = path.join(__dirname, 'demo-assets');
