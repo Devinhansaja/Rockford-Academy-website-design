@@ -4,7 +4,7 @@ const config = require('../config');
 const { h, safeUrl } = require('../security');
 const md = require('../markdown');
 const { pageHero } = require('./layout');
-const { photo, pill, programmeCard, programmesHighlight, vacancyCard, flyerCard, articleCard, formatDate, field, antiSpam, errorSummary, AVAILABILITY } = require('./components');
+const { photo, pill, programmeCard, programmesHighlight, vacancyCard, flyerCard, articleCard, formatDate, field, antiSpam, errorSummary, AVAILABILITY, phoneLinks, websiteLink } = require('./components');
 const { DIMENSIONS, PRINCIPLES } = require('./home');
 
 const listItems = (arr) => (arr || []).filter(Boolean).map((x) => `<li>${h(x)}</li>`).join('');
@@ -121,15 +121,17 @@ function programmes(ctx, { list }) {
   const showFilters = list.length >= (s.programme_filter_threshold || 4);
   const body = list.length
     ? `${showFilters ? filters(list, 'programme-list', 'Filter programmes') : ''}<div class="pub-grid" id="programme-list">${list.map(programmeCard).join('')}</div>`
-    : programmesHighlight(img.programmesPage, { heading: 'h2' });
-  return `${pageHero({ label: 'Programmes', title: s.home_programmes_title, intro: s.home_programmes_intro })}
-<section class="section-pad"><div class="wrap">${body}</div></section>
-<section class="develop"><div class="wrap">
+    : programmesHighlight(img.programmesPage, { heading: 'h2', cta: false });
+  // Once courses are published they fill the page; the single call to action sits at the very bottom.
+  const develop = list.length ? '' : `<section class="develop"><div class="wrap">
   <h2 class="big-title reveal">What every programme develops</h2>
   <p class="caps-sub reveal">These are development areas woven through Rockford programmes, not separate courses.</p>
   <ol class="o-grid">${DIMENSIONS.map(([, t, d]) => `<li class="o-card o-card--static reveal"><h3 class="o-card__title">${h(t)}</h3><p class="o-card__text">${h(d)}</p></li>`).join('')}</ol>
-</div></section>
-${ctaBand(s)}`;
+</div></section>`;
+  return `${pageHero({ label: 'Programmes', title: s.home_programmes_title, intro: s.home_programmes_intro })}
+<section class="section-pad"><div class="wrap">${body}</div></section>
+${develop}
+${ctaBand(s, 'Ready to build real skills?', 'Tell us where you want to get to and our team will guide you to the right programme.')}`;
 }
 
 function enquiryForm(ctx, { values = {}, errors = {}, programmes = [], fixedProgramme = null, from = 'contact' }) {
@@ -290,8 +292,9 @@ function contact(ctx, { programmes, form }) {
   const s = ctx.settings;
   const rows = [];
   if (s.contact_address) rows.push(['Visit us', h(s.contact_address).replace(/\n/g, '<br>')]);
-  if (s.contact_phone) rows.push(['Call', `<a href="tel:${h(s.contact_phone.replace(/[^\d+]/g, ''))}">${h(s.contact_phone)}</a>`]);
+  if (phoneLinks(s)) rows.push(['Call', phoneLinks(s)]);
   if (s.contact_whatsapp) rows.push(['WhatsApp', `<a href="https://wa.me/${h(s.contact_whatsapp)}" rel="noopener" target="_blank" data-track="whatsapp_click">Message us on WhatsApp</a>`]);
+  if (websiteLink(s)) rows.push(['Website', websiteLink(s)]);
   if (s.contact_email) rows.push(['General enquiries', `<a href="mailto:${h(s.contact_email)}">${h(s.contact_email)}</a>`]);
   if (s.admissions_email) rows.push(['Admissions', `<a href="mailto:${h(s.admissions_email)}">${h(s.admissions_email)}</a>`]);
   if (s.careers_email) rows.push(['Careers', `<a href="mailto:${h(s.careers_email)}">${h(s.careers_email)}</a>`]);

@@ -147,7 +147,7 @@ test('admin panel', async (t) => {
     assert.match(r.text, /Setup checklist/);
     assert.match(r.text, /Email delivery is not configured/);
     assert.match(r.text, /SITE_URL is not set/);
-    assert.match(r.text, /No contact details/);
+    assert.doesNotMatch(r.text, /No contact details/, 'the academy phone number is built in, so the checklist item is not shown');
     assert.match(r.text, /Legal pages are still drafts/);
     assert.match(r.text, /stock photos? still in use/);
     assert.match(r.text, /not turned on two-factor/);
@@ -635,14 +635,22 @@ test('admin panel', async (t) => {
       img[`img_${k}_src`] = im[k].src; img[`img_${k}_alt`] = im[k].alt; if (k !== 'hero') img[`img_${k}_stock`] = '1';
     }
     im.gallery.forEach((g, i) => { img[`gal_${i}_label`] = g.label; img[`gal_${i}_src`] = g.src; img[`gal_${i}_alt`] = g.alt; img[`gal_${i}_stock`] = '1'; });
+    for (const [prefix, key] of [['dim', 'dims'], ['prin', 'principles']]) {
+      assert.equal(im[key].length, 6, `${key} needs one photo per card`);
+      im[key].forEach((g, i) => { img[`${prefix}_${i}_src`] = g.src; img[`${prefix}_${i}_alt`] = g.alt; img[`${prefix}_${i}_stock`] = '1'; });
+    }
     r = await admin.post('/admin/settings/images', { ...img, img_hero_src: 'https://evil.example/x.jpg' });
     assert.equal(r.status, 422);
     assert.match(r.text, /Media Library/);
-    r = await admin.post('/admin/settings/images', { ...img, img_hero_src: '/uploads/2026/11/hero.jpg' });
+    r = await admin.post('/admin/settings/images', { ...img, img_hero_src: '/uploads/2026/11/hero.jpg', img_hero_alt: '' });
+    assert.equal(r.status, 422, 'a picture needs alt text; an empty slot does not');
+    r = await admin.post('/admin/settings/images', { ...img, img_hero_src: '/uploads/2026/11/hero.jpg', img_hero_alt: 'Students' });
     assert.equal(r.status, 303);
     const saved = JSON.parse(row("SELECT value FROM settings WHERE key = 'images'").value);
-    assert.deepEqual(saved.hero, { src: '/uploads/2026/11/hero.jpg', alt: im.hero.alt, stock: false });
+    assert.deepEqual(saved.hero, { src: '/uploads/2026/11/hero.jpg', alt: 'Students', stock: false });
     assert.equal(saved.gallery.length, 4);
+    assert.equal(saved.dims.length, 6);
+    assert.equal(saved.principles.length, 6);
 
     // Hero slideshow: image URLs are validated, empty slides are skipped, alt text is required.
     r = await admin.get('/admin/settings/slideshow');
@@ -668,7 +676,7 @@ test('admin panel', async (t) => {
     const dash = await admin.get('/admin');
     assert.doesNotMatch(dash.text, /Legal pages are still drafts/);
     assert.doesNotMatch(dash.text, /No contact details/);
-    assert.match(dash.text, /11 temporary stock photos/);
+    assert.match(dash.text, /23 temporary stock photos/);
   });
 
   let editorId; let recruiterId;

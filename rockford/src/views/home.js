@@ -5,7 +5,7 @@
  * empty programme / vacancy / testimonial / article lists show honest states or are hidden.
  */
 const { h } = require('../security');
-const { picture, photo, programmeCard, programmesHighlight, articleCard, formatDate } = require('./components');
+const { picture, photo, programmeCard, programmesHighlight, articleCard, formatDate, phoneLinks, websiteLink } = require('./components');
 
 const DIMENSIONS = [
   ['personal', 'Spoken English & Communication Skills', 'Find your voice.'],
@@ -102,8 +102,9 @@ function luxHero(s, line1Count) {
 function contactStrip(s) {
   const rows = [];
   if (s.contact_address) rows.push(['Visit us', h(s.contact_address).replace(/\n/g, '<br>')]);
-  if (s.contact_phone) rows.push(['Call', `<a href="tel:${h(s.contact_phone.replace(/[^\d+]/g, ''))}">${h(s.contact_phone)}</a>`]);
+  if (phoneLinks(s)) rows.push(['Call', phoneLinks(s)]);
   if (s.contact_whatsapp) rows.push(['WhatsApp', `<a href="https://wa.me/${h(s.contact_whatsapp)}" rel="noopener" target="_blank" data-track="whatsapp_click">Message us</a>`]);
+  if (websiteLink(s)) rows.push(['Website', websiteLink(s)]);
   if (s.contact_email) rows.push(['Email', `<a href="mailto:${h(s.contact_email)}">${h(s.contact_email)}</a>`]);
   if (s.opening_hours) rows.push(['Opening hours', h(s.opening_hours).replace(/\n/g, '<br>')]);
   const map = /^https:\/\/www\.google\.com\/maps\/embed\?/.test(s.map_embed_url || '') ? s.map_embed_url : '';
@@ -115,6 +116,9 @@ function contactStrip(s) {
 function home(ctx, { programmes, vacancies, testimonials, articles }) {
   const s = ctx.settings; const img = s.images || {};
   const gallery = (img.gallery || []).slice(0, 4);
+  const dimPhotos = img.dims || []; const principlePhotos = img.principles || [];
+  // A card without a picture keeps its space (plain panel) when its neighbours have one, so the row stays level.
+  const cardPhoto = (p, list) => (list.some((x) => x && x.src) ? `<div class="card-photo">${photo(p, { sizes: '(min-width: 1080px) 30vw, (min-width: 680px) 45vw, 100vw' })}</div>` : '');
   const line1Count = String(s.home_hero_line1 || '').trim().split(/\s+/).length;
 
   const programmesBlock = programmes.length
@@ -178,13 +182,13 @@ ${luxHero(s, line1Count)}
 <section class="cine-cards paper" id="dimensions" aria-labelledby="dimensions-title">
   <div class="wrap">
     <div class="head-split"><h2 class="big-title reveal" id="dimensions-title">What we <em>develop</em></h2><p class="caps-sub reveal">${h(s.home_dims_intro)}</p></div>
-    <ol class="glow-grid">${DIMENSIONS.map(([, t, d], i) => `<li class="glow reveal" style="--d:${(i % 3) * 0.08}s"><span class="glow__num">${ROMAN[i]}</span><h3>${h(t)}</h3><p>${h(d)}</p></li>`).join('')}</ol>
+    <ol class="glow-grid">${DIMENSIONS.map(([, t, d], i) => `<li class="glow card-with-photo reveal" style="--d:${(i % 3) * 0.08}s">${cardPhoto(dimPhotos[i], dimPhotos)}<span class="glow__num">${ROMAN[i]}</span><h3>${h(t)}</h3><p>${h(d)}</p></li>`).join('')}</ol>
   </div>
 </section>
 
 <div class="marquee surface-light" role="region" aria-label="What we develop">
   <div class="marquee__track">
-    ${[0, 1].map((dup) => `<ul class="marquee__group"${dup ? ' aria-hidden="true"' : ''}>${['Spoken English', 'Communication', 'Confidence', 'Personality', 'Critical Thinking', 'Workplace Readiness', 'Future Readiness'].map((t) => `<li class="marquee__item">${h(t)}</li>`).join('')}</ul>`).join('')}
+    ${[0, 1].map((dup) => `<ul class="marquee__group"${dup ? ' aria-hidden="true"' : ''}>${['Spoken English', 'Communication', 'Confidence', 'Personality', 'Critical Thinking', 'Workplace Readiness', 'Future Readiness'].map((t) => `<li class="marquee__item"><span>${h(t)}</span></li>`).join('')}</ul>`).join('')}
   </div>
 </div>
 
@@ -200,16 +204,8 @@ ${luxHero(s, line1Count)}
 
 <section class="cine-gallery surface-light" aria-labelledby="env-title">
   <div class="wrap">
-    <div class="head-split"><h2 class="big-title reveal" id="env-title">Our <em>environment</em></h2><p class="caps-sub reveal">Classrooms, collaborative spaces and presentation areas designed for participation and practice.</p></div>
+    <div class="head-split"><h2 class="big-title reveal" id="env-title">Our <em>environment</em></h2><p class="caps-sub reveal">Lectures, presentations and group discussions: every session is designed for participation and practice.</p></div>
     <ul class="gal">${gallery.map((g, i) => `<li class="reveal" style="--d:${i * 0.08}s">${photo(g, { caption: g.label })}</li>`).join('')}</ul>
-  </div>
-</section>
-
-<section class="figures paper" aria-label="Rockford at a glance">
-  <div class="wrap figures__row">
-    <div class="figure"><p class="figure__big"><span>06</span> Development areas</p><p class="figure__small">Communication, confidence, personality, critical thinking, workplace and future readiness.</p></div>
-    <div class="figure"><p class="figure__big"><span>04</span> Journey stages</p><p class="figure__small">Discover, develop, practise and transform.</p></div>
-    <div class="figure"><p class="figure__big"><span>01</span> Promise</p><p class="figure__small">${h(s.tagline)}</p></div>
   </div>
 </section>
 
@@ -221,7 +217,7 @@ ${luxHero(s, line1Count)}
   </div>
 </section>
 <section class="cine-cards cine-cards--tight paper" style="padding-top:clamp(60px,6vw,90px)" aria-label="How Rockford teaches">
-  <div class="wrap"><ol class="d-cards">${PRINCIPLES.map(([t, d], i) => `<li class="d-card reveal" style="--d:${(i % 3) * 0.08}s"><span class="d-card__num">0${i + 1}</span><h3>${h(t)}</h3><p>${h(d)}</p></li>`).join('')}</ol></div>
+  <div class="wrap"><ol class="d-cards">${PRINCIPLES.map(([t, d], i) => `<li class="d-card card-with-photo reveal" style="--d:${(i % 3) * 0.08}s">${cardPhoto(principlePhotos[i], principlePhotos)}<span class="d-card__num">0${i + 1}</span><h3>${h(t)}</h3><p>${h(d)}</p></li>`).join('')}</ol></div>
 </section>
 
 <section class="section-pad surface-light" id="programmes" aria-labelledby="programmes-title">

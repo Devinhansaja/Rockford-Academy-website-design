@@ -21,7 +21,8 @@ function picture(img, { eager = false, sizes = '(min-width: 900px) 50vw, 100vw',
 
 /** Photo block used across the site. Falls back to a neutral placeholder when no image is set. */
 function photo(img, opts = {}) {
-  const tag = img && img.stock && safeUrl(img.src) ? '<span class="stock-label">Illustrative photo</span>' : '';
+  // The built-in pictures are illustrations, so they are labelled wherever they appear (course pages too).
+  const tag = img && safeUrl(img.src) && (img.stock || img.src.startsWith('/assets/photos/')) ? '<span class="stock-label">Illustrative photo</span>' : '';
   return `<div class="ph${opts.cls ? ' ' + opts.cls : ''}"><div class="ph__art" aria-hidden="true"></div>${picture(img, { ...opts, cls: 'ph__img' })}${tag}${opts.caption ? `<span class="stagger__cap">${h(opts.caption)}</span>` : ''}</div>`;
 }
 
@@ -65,7 +66,7 @@ function vacancyCard(v) {
  * What programmes offer: shown while no individual programme is published yet, so the page always
  * tells visitors something positive. Used by the home page and the Programmes page (each with its own photo).
  */
-function programmesHighlight(img, { reveal = false, heading = 'h3' } = {}) {
+function programmesHighlight(img, { reveal = false, heading = 'h3', cta = true } = {}) {
   const rv = reveal ? ' reveal' : '';
   return `<div class="pub-grid">
         <article class="pub-card${rv}">
@@ -73,15 +74,16 @@ function programmesHighlight(img, { reveal = false, heading = 'h3' } = {}) {
           <div class="pub-card__chips"><span class="pill pill--outline">/Practical learning</span></div>
           <${heading} class="pub-card__title">Learn English by using it</${heading}>
           <p class="pub-card__text">Rockford programmes build spoken English, communication skills and confidence through discussion, presentations and role-play, with feedback at every step.</p>
-        </article>
+        </article>${cta ? `
         <article class="pub-card pub-card--cta${rv}"${reveal ? ' style="--d:.1s"' : ''}>
           <p class="tiny-label">Start your journey</p>
           <${heading} class="pub-card__title">Find the programme that fits your goals</${heading}>
           <p class="pub-card__text">Tell us where you want to get to, whether that is university, interviews or your first job, and our team will guide you to the right programme.</p>
           <a class="pill-btn pill-btn--navy" href="/contact?topic=programmes" data-track="programme_interest">Talk to our team →</a>
-        </article>
+        </article>` : ''}
       </div>`;
 }
+
 /** Job flyer card: an image, a PDF or typed words (all values escaped; file URLs come from flyerUrl()). */
 function flyerCard(f) {
   const url = f.file ? flyerUrl(f.file) : '';
@@ -151,4 +153,17 @@ function errorSummary(errors) {
   return `<div class="form-alert" role="alert" tabindex="-1" id="form-errors"><p><strong>${errors.form ? h(errors.form) : 'Please check the form.'}</strong></p>${keys.filter((k) => k !== 'form').length ? `<ul>${keys.filter((k) => k !== 'form').map((k) => `<li><a href="#f-${h(k)}">${h(errors[k])}</a></li>`).join('')}</ul>` : ''}</div>`;
 }
 
-module.exports = { picture, photo, pill, programmeCard, vacancyCard, flyerCard, programmesHighlight, articleCard, formatDate, field, antiSpam, errorSummary, AVAILABILITY };
+/** Telephone number(s) as clickable tel: links, separated by " / " (empty string when none are set). */
+function phoneLinks(s) {
+  return [s.contact_phone, s.contact_phone2].filter(Boolean)
+    .map((p) => `<a href="tel:${h(p.replace(/[^\d+]/g, ''))}">${h(p)}</a>`).join(' <span aria-hidden="true">/</span> ');
+}
+
+/** Website address as a link that shows the address without "https://" (empty string when unset or unsafe). */
+function websiteLink(s) {
+  const url = s.website_url || '';
+  if (!/^https?:\/\//i.test(url) || !safeUrl(url)) return '';
+  return `<a href="${h(url)}" rel="noopener" target="_blank">${h(url.replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a>`;
+}
+
+module.exports = { picture, photo, pill, programmeCard, vacancyCard, flyerCard, programmesHighlight, articleCard, formatDate, field, antiSpam, errorSummary, AVAILABILITY, phoneLinks, websiteLink };

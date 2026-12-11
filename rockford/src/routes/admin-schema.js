@@ -299,10 +299,13 @@ const IMAGE_SLOTS = [
   ['about', 'About page'], ['approach', 'Our approach page'], ['careers', 'Careers page'], ['careersHome', 'Homepage: Careers'],
 ];
 const GALLERY_COUNT = 4;
+// One photo per card in "What we develop" and "How Rockford teaches" (form prefix, images key, label)
+const CARD_SETS = [['dim', 'dims', 'What we develop: card'], ['prin', 'principles', 'How Rockford teaches: card']];
+const CARD_COUNT = 6;
 const stockHint = 'Shows an “Illustrative photo” label on the website. Untick once you replace it with a real Rockford photo.';
 const imgFields = (prefix) => [
-  { name: `${prefix}_src`, label: 'Image URL', required: true, maxlength: 500, image: true },
-  { name: `${prefix}_alt`, label: 'Alt text', required: true, maxlength: 250 },
+  { name: `${prefix}_src`, label: 'Image URL', maxlength: 500, image: true },
+  { name: `${prefix}_alt`, label: 'Alt text', maxlength: 250 },
   { name: `${prefix}_stock`, label: 'Temporary stock photo', type: 'checkbox', hint: stockHint },
 ];
 
@@ -322,7 +325,9 @@ const SECTIONS = [
     description: 'Only enter confirmed details. Anything left blank is hidden on the website.',
     fields: [
       { name: 'contact_address', label: 'Address', type: 'textarea', rows: 3, maxlength: 400 },
-      { name: 'contact_phone', label: 'Telephone', maxlength: 40, placeholder: '+94 11 234 5678' },
+      { name: 'contact_phone', label: 'Telephone', maxlength: 40, placeholder: '011 2 83 83 03' },
+      { name: 'contact_phone2', label: 'Second telephone (optional)', maxlength: 40, placeholder: '+94 74 078 8755' },
+      { name: 'website_url', label: 'Website address', maxlength: 200, placeholder: 'https://www.rockfordedu.com', hint: 'Must start with https://' },
       { name: 'contact_whatsapp', label: 'WhatsApp number', maxlength: 20, hint: 'International format, digits only, e.g. 94771234567 (no + or leading 0).' },
       { name: 'contact_email', label: 'General email', type: 'email', maxlength: 200 },
       { name: 'admissions_email', label: 'Admissions email', type: 'email', maxlength: 200 },
@@ -332,12 +337,15 @@ const SECTIONS = [
       { name: 'social', label: 'Social media links', type: 'textarea', rows: 4, maxlength: 2000, hint: 'One per line as: Label | https://link — e.g. Instagram | https://www.instagram.com/rockford' },
     ],
     load: (s) => ({
-      contact_address: s.contact_address, contact_phone: s.contact_phone, contact_whatsapp: s.contact_whatsapp, contact_email: s.contact_email,
+      contact_address: s.contact_address, contact_phone: s.contact_phone, contact_phone2: s.contact_phone2, website_url: s.website_url,
+      contact_whatsapp: s.contact_whatsapp, contact_email: s.contact_email,
       admissions_email: s.admissions_email, careers_email: s.careers_email, opening_hours: s.opening_hours, map_embed_url: s.map_embed_url,
       social: (Array.isArray(s.social) ? s.social : []).map((x) => `${x.label} | ${x.url}`).join('\n'),
     }),
     parse: (f, errors) => {
       if (f.contact_phone && !/^[0-9+()\-.\s]{6,40}$/.test(f.contact_phone)) errors.contact_phone = 'The telephone number can only contain digits, spaces, +, -, ( and ).';
+      if (f.contact_phone2 && !/^[0-9+()\-.\s]{6,40}$/.test(f.contact_phone2)) errors.contact_phone2 = 'The telephone number can only contain digits, spaces, +, -, ( and ).';
+      if (f.website_url && linkProblem(f.website_url, { httpsOnly: true })) errors.website_url = 'The website address must start with https://';
       const wa = f.contact_whatsapp.replace(/[\s()+-]/g, '');
       if (wa && !/^\d{8,15}$/.test(wa)) errors.contact_whatsapp = 'The WhatsApp number must be 8–15 digits in international format, e.g. 94771234567.';
       else if (wa.startsWith('0')) errors.contact_whatsapp = 'Start the WhatsApp number with the country code (94 for Sri Lanka), not 0.';
@@ -354,7 +362,8 @@ const SECTIONS = [
       });
       if (social.length > 12) errors.social ||= 'Enter 12 social links or fewer.';
       return {
-        contact_address: f.contact_address, contact_phone: f.contact_phone, contact_whatsapp: wa, contact_email: f.contact_email,
+        contact_address: f.contact_address, contact_phone: f.contact_phone, contact_phone2: f.contact_phone2, website_url: f.website_url,
+        contact_whatsapp: wa, contact_email: f.contact_email,
         admissions_email: f.admissions_email, careers_email: f.careers_email, opening_hours: f.opening_hours, map_embed_url: f.map_embed_url, social,
       };
     },
@@ -418,22 +427,32 @@ const SECTIONS = [
   },
   {
     key: 'images', label: 'Images', area: 'content', group: 'pages',
-    description: 'Photos used on the homepage and About page. Upload replacements in the Media Library and paste their URLs here. Every image needs alt text.',
+    description: 'Photos used on the homepage and About page. Upload replacements in the Media Library and paste their URLs here. Every image needs alt text. Leave a URL empty to show no picture.',
     fields: [
       ...IMAGE_SLOTS.flatMap(([k, label]) => [{ section: label }, ...imgFields(`img_${k}`)]),
       ...Array.from({ length: GALLERY_COUNT }, (_, i) => [{ section: `Gallery item ${i + 1}` }, { name: `gal_${i}_label`, label: 'Caption', required: true, maxlength: 60 }, ...imgFields(`gal_${i}`)]).flat(),
+      ...CARD_SETS.flatMap(([prefix, , label]) => Array.from({ length: CARD_COUNT }, (_, i) => [{ section: `${label} ${i + 1}` }, ...imgFields(`${prefix}_${i}`)]).flat()),
     ],
     load: (s) => {
       const im = s.images || {}; const v = {};
       for (const [k] of IMAGE_SLOTS) { const x = im[k] || {}; v[`img_${k}_src`] = x.src || ''; v[`img_${k}_alt`] = x.alt || ''; v[`img_${k}_stock`] = x.stock ? '1' : ''; }
       const g = Array.isArray(im.gallery) ? im.gallery : [];
       for (let i = 0; i < GALLERY_COUNT; i++) { const x = g[i] || {}; v[`gal_${i}_label`] = x.label || ''; v[`gal_${i}_src`] = x.src || ''; v[`gal_${i}_alt`] = x.alt || ''; v[`gal_${i}_stock`] = x.stock ? '1' : ''; }
+      for (const [prefix, key] of CARD_SETS) {
+        const list = Array.isArray(im[key]) ? im[key] : [];
+        for (let i = 0; i < CARD_COUNT; i++) { const x = list[i] || {}; v[`${prefix}_${i}_src`] = x.src || ''; v[`${prefix}_${i}_alt`] = x.alt || ''; v[`${prefix}_${i}_stock`] = x.stock ? '1' : ''; }
+      }
       return v;
     },
     parse: (f, errors, s) => {
       const images = { ...(s.images || {}) };
       for (const [k] of IMAGE_SLOTS) images[k] = { src: f[`img_${k}_src`], alt: f[`img_${k}_alt`], stock: f[`img_${k}_stock`] === '1' };
       images.gallery = Array.from({ length: GALLERY_COUNT }, (_, i) => ({ label: f[`gal_${i}_label`], src: f[`gal_${i}_src`], alt: f[`gal_${i}_alt`], stock: f[`gal_${i}_stock`] === '1' }));
+      for (const [prefix, key] of CARD_SETS) {
+        images[key] = Array.from({ length: CARD_COUNT }, (_, i) => ({ src: f[`${prefix}_${i}_src`], alt: f[`${prefix}_${i}_alt`], stock: f[`${prefix}_${i}_stock`] === '1' }));
+      }
+      const prefixes = [...IMAGE_SLOTS.map(([k]) => `img_${k}`), ...Array.from({ length: GALLERY_COUNT }, (_, i) => `gal_${i}`), ...CARD_SETS.flatMap(([p]) => Array.from({ length: CARD_COUNT }, (_, i) => `${p}_${i}`))];
+      for (const p of prefixes) if (f[`${p}_src`] && !f[`${p}_alt`]) errors[`${p}_alt`] = 'Describe the image (alt text) so it is accessible.';
       return { images };
     },
   },

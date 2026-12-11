@@ -5,30 +5,41 @@
  */
 const { q } = require('./db');
 
-const U = (id) => `https://images.unsplash.com/photo-${id}`;
+const L = (name) => `/assets/photos/${name}.webp`; // illustrative images shipped with the site
 
-// Each stock photo is defined once here (address + description) and reused below.
+// Each picture is defined once here (address + description) and used in one place only.
+// They are AI-generated illustrations: replace them with real Rockford photos after the photo shoot.
 const PHOTO = {
-  laptop: { src: U('1758270705317-3ef6142d306f'), alt: 'Students gathered around a laptop working on a task together' },
-  presenter: { src: U('1715610258704-e8f9f5710fe0'), alt: 'A young woman speaking into a microphone in front of an audience' },
-  workshop: { src: U('1682962232755-f1d051ddb638'), alt: 'A group of young people laughing around a wooden table' },
-  lecturer: { src: U('1758270705031-ebd46917a454'), alt: 'A lecturer guiding students in a modern classroom' },
-  campus: { src: U('1549057446-9f5c6ac91a04'), alt: 'Confident young adults walking together through a campus' },
-  classroom: { src: U('1571260899304-425eee4c7efc'), alt: 'A young woman holding textbooks in a bright classroom with other students' },
-  lectureHall: { src: U('1758270704763-22072a90d3b6'), alt: 'Students talking and laughing in a lecture hall' },
-  board: { src: U('1712903911017-7c10a3c4b3e5'), alt: 'A young woman presenting ideas on a board to her group' },
-  bench: { src: U('1517486808906-6ca8b3f04846'), alt: 'Friends sitting together on a bench outdoors, smiling' },
-  podium: { src: U('1765020553499-1ec9aeb21298'), alt: 'A young woman speaking confidently from a podium in a classroom' },
-  pictureCards: { src: U('1690191864293-3fc9f1bd330b'), alt: 'Learners around a table practising English with picture cards' },
-  microphone: { src: U('1759456629068-205f242feccd'), alt: 'A teacher with a microphone laughing with a group of smiling students' },
-  raisedHand: { src: U('1758270704021-361c165d68fd'), alt: 'A teacher asking a question to a classroom of students, one with a hand raised' },
-  team: { src: U('1761957375235-46acb4862151'), alt: 'A team of young professionals standing together and smiling' },
-  cafeTable: { src: U('1522202176988-66273c2fd55f'), alt: 'Three young people laughing together at a table with laptops' },
-  glassRoom: { src: U('1758691736451-6937303cc06f'), alt: 'A presenter standing in a bright, modern meeting room' },
-  teamTable: { src: U('1758873269276-9518d0cb4a0b'), alt: 'A diverse group collaborating around a table with notes and laptops' },
+  portrait: { src: L('31-spare-home-fallback'), alt: 'A smiling young woman holding books outside a classroom' },
+  womanLecturing: { src: L('18-home-journey'), alt: 'A confident young woman delivering a lecture' },
+  whiteboardTeacher: { src: L('32-spare-home-programmes'), alt: 'A lecturer giving feedback to students seated around a table' },
+  attentive: { src: L('33-spare-programmes-page'), alt: 'A young woman in glasses listening during a lecture' },
+  outdoorTalk: { src: L('28-about-page'), alt: 'Young men and women talking in small groups on a leafy veranda' },
+  classTeacher: { src: L('29-our-approach-page'), alt: 'A lecturer joining a group discussion in a busy classroom' },
+  officeColleagues: { src: L('30-careers-page'), alt: 'Five lecturers and staff talking around a meeting table' },
+  lecturerBlazer: { src: L('23-home-careers'), alt: 'Two lecturers in professional attire standing together' },
+  lectureClass: { src: L('19-gallery-1-lecturing'), alt: 'A lecturer teaching at a whiteboard while students take notes' },
+  teamPresentation: { src: L('20-gallery-2-presentation'), alt: 'A young woman presenting beside a screen of charts' },
+  laptopWorkshop: { src: L('22-gallery-4-workshops'), alt: 'A facilitator guiding students through a planning activity with sticky notes' },
+  gathered: { src: L('13-how-we-teach-2-interactive-learning'), alt: 'A lecturer leading a discussion with students seated in a circle' },
+  presentingGesture: { src: L('14-how-we-teach-3-practical-experiences'), alt: 'A student presenting charts to classmates' },
+  guiding: { src: L('15-how-we-teach-4-personal-development'), alt: 'A coach guiding a student over an open notebook' },
+  teamProject: { src: L('16-how-we-teach-5-collaborative-activities'), alt: 'Five students working on a team project with a laptop' },
+  audienceSpeaker: { src: L('17-how-we-teach-6-confidence-through-participation'), alt: 'A young man speaking in front of an audience' },
+  progSpoken: { src: L('24-course-1-spoken-english-and-communication-skills'), alt: 'Students practising conversation in pairs with a lecturer nearby' },
+  progCertificate: { src: L('25-course-2-certificate-in-english'), alt: 'A student raising her hand in a classroom' },
+  progConfidence: { src: L('26-course-3-confidence-building-and-self-expression'), alt: 'A young man speaking to a group who are applauding' },
+  progPersonality: { src: L('27-course-4-personality-development-and-interpersonal-skills'), alt: 'A lecturer giving feedback to a small group of students' },
+  treeLaptop: { src: L('02-home-slideshow-2'), alt: 'Two students laughing over a laptop under a large tree' },
+  cafeTalk: { src: L('06-what-we-develop-1-spoken-english-and-communication-skills'), alt: 'Two students in a lively conversation at a canteen table' },
+  stageSpeech: { src: L('07-what-we-develop-2-confidence-building-and-self-expression'), alt: 'A young woman speaking into a microphone on a stage' },
+  libraryHandshake: { src: L('08-what-we-develop-3-personality-development-and-interpersonal-skills'), alt: 'Young people meeting and shaking hands in a library' },
+  officeHandshake: { src: L('10-what-we-develop-5-professional-etiquette-and-workplace-readiness'), alt: 'A young man shaking hands with a manager in an office lobby' },
+  robotLab: { src: L('11-what-we-develop-6-digital-awareness-and-future-readiness'), alt: 'Two students working with a tablet and a robot arm' },
+  interview: { src: L('12-how-we-teach-1-real-world-communication'), alt: 'A young woman answering questions in a practice job interview' },
 };
 const stock = (p, extra = {}) => ({ ...p, ...extra, stock: true });
-
+const NONE = { src: '', alt: '', stock: false }; // no picture yet: never fill a gap by repeating another one
 const DEFAULTS = {
   // Brand
   site_name: 'Rockford Academy',
@@ -36,9 +47,11 @@ const DEFAULTS = {
   logo_url: '', // empty = built-in wordmark until the approved logo is uploaded
 
   // Contact (only confirmed details; empty = hidden)
-  contact_address: '',
-  contact_phone: '',
-  contact_whatsapp: '', // international format digits, e.g. 94771234567
+  contact_address: 'No 49, Nallawatte Rd, Maharagama',
+  contact_phone: '011 2 83 83 03',
+  contact_phone2: '+94 74 078 8755', // optional second telephone (mobile)
+  website_url: 'https://www.rockfordedu.com',
+  contact_whatsapp: '94740788755', // international format digits (no + or leading 0), e.g. 94771234567
   contact_email: '',
   careers_email: '',
   admissions_email: '',
@@ -71,8 +84,8 @@ const DEFAULTS = {
   announcement_start: '', // YYYY-MM-DD, Sri Lanka time
   announcement_end: '',
 
-  // Homepage hero slideshow: up to 5 full-screen photos, main subject on the right-hand side.
-  hero_slides: [PHOTO.laptop, PHOTO.presenter, PHOTO.workshop, PHOTO.lecturer, PHOTO.campus].map((p) => stock(p)),
+  // Homepage hero slideshow: up to 5 photos beside the headline.
+  hero_slides: [PHOTO.treeLaptop, PHOTO.portrait].map((p) => stock(p)),
 
   // Homepage copy
   home_hero_eyebrow: 'A world of opportunity',
@@ -92,21 +105,28 @@ const DEFAULTS = {
   home_final_title: 'Your tomorrow starts today.',
   home_final_text: "Discover what's possible when confidence meets opportunity.",
 
-  // Images. `stock: true` marks temporary licensed stock photos (shown with an "Illustrative photo" label).
+  // Images. `stock: true` marks temporary pictures (shown with an "Illustrative photo" label).
   images: {
-    hero: stock(PHOTO.classroom),
-    journey: stock(PHOTO.podium),
-    programmes: stock(PHOTO.pictureCards),
-    programmesPage: stock(PHOTO.microphone),
-    about: stock(PHOTO.bench),
-    approach: stock(PHOTO.board),
-    careers: stock(PHOTO.raisedHand),
-    careersHome: stock(PHOTO.team),
+    hero: NONE,
+    journey: stock(PHOTO.womanLecturing),
+    programmes: NONE,
+    programmesPage: NONE,
+    about: stock(PHOTO.outdoorTalk),
+    approach: stock(PHOTO.classTeacher),
+    careers: stock(PHOTO.officeColleagues),
+    careersHome: stock(PHOTO.lecturerBlazer),
+    // One photo per card of "What we develop" and "How Rockford teaches" (same order as the cards)
+    dims: [
+      stock(PHOTO.cafeTalk), stock(PHOTO.stageSpeech), stock(PHOTO.libraryHandshake),
+      stock(PHOTO.attentive),
+      stock(PHOTO.officeHandshake), stock(PHOTO.robotLab),
+    ],
+    principles: [PHOTO.interview, PHOTO.gathered, PHOTO.presentingGesture, PHOTO.guiding, PHOTO.teamProject, PHOTO.audienceSpeaker].map((p) => stock(p)),
     gallery: [
-      stock(PHOTO.lectureHall, { label: 'Classrooms' }),
-      stock(PHOTO.cafeTable, { label: 'Collaborative spaces' }),
-      stock(PHOTO.glassRoom, { label: 'Presentation areas' }),
-      stock(PHOTO.teamTable, { label: 'Workshops' }),
+      stock(PHOTO.lectureClass, { label: 'Lecturing' }),
+      stock(PHOTO.teamPresentation, { label: 'Presentation' }),
+      stock(PHOTO.whiteboardTeacher, { label: 'Group discussions' }),
+      stock(PHOTO.laptopWorkshop, { label: 'Workshops' }),
     ],
   },
 
@@ -143,7 +163,7 @@ The content on this website is provided for general information about Rockford A
 Submitting an enquiry or job application does not create a contract or guarantee a place or position.
 
 ## Intellectual property
-Text, design and branding on this website belong to Rockford Academy unless stated otherwise. Photographs labelled "Illustrative photo" are licensed stock images.
+Text, design and branding on this website belong to Rockford Academy unless stated otherwise. Pictures labelled "Illustrative photo" are stock or computer-generated images, not Rockford students or staff.
 
 ## Contact
 Questions about these terms can be sent using the details on our Contact page.`,
@@ -172,4 +192,4 @@ function set(values) {
   cache = null;
 }
 
-module.exports = { DEFAULTS, all, get, set };
+module.exports = { DEFAULTS, PHOTO, all, get, set };

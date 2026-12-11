@@ -190,7 +190,9 @@ function register(app) {
     if (can(s, 'content')) {
       if (/Draft for review/i.test(st.legal_privacy) || /Draft for review/i.test(st.legal_terms)) checklist.push({ title: 'Legal pages are still drafts', text: 'The privacy policy and terms must be reviewed by Rockford’s legal or privacy owner before launch.', href: '/admin/settings/legal', link: 'Review legal pages' });
       const im = st.images || {};
-      const stock = Object.entries(im).filter(([k, v]) => k !== 'gallery' && v && v.stock).length + (Array.isArray(im.gallery) ? im.gallery.filter((g) => g && g.stock).length : 0);
+      const lists = ['gallery', 'dims', 'principles'];
+      const stock = Object.entries(im).filter(([k, v]) => !lists.includes(k) && v && v.stock).length
+        + lists.reduce((n, k) => n + (Array.isArray(im[k]) ? im[k].filter((g) => g && g.stock).length : 0), 0);
       if (stock) checklist.push({ title: `${stock} temporary stock photo${stock === 1 ? '' : 's'} still in use`, text: 'Replace them with real photos of Rockford people and spaces when available.', href: '/admin/settings/images', link: 'Manage images' });
     }
     if (can(s, 'users')) {

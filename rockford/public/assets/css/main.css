@@ -400,7 +400,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .marquee__track { display: flex; width: max-content; animation: marquee 48s linear infinite; }
 .marquee:hover .marquee__track { animation-play-state: paused; }
 .marquee__group { display: flex; align-items: center; }
-.marquee__item { display: inline-flex; align-items: center; gap: 30px; padding: 26px 16px; font: 400 clamp(1.8rem, 3.4vw, 3rem)/1 var(--serif); font-style: italic; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(201, 154, 67, .75); }
+.marquee__item { display: inline-flex; align-items: center; gap: 30px; padding: 30px 16px; font: 800 clamp(1.1rem, 1.9vw, 1.6rem)/1 "Manrope", var(--sans); font-style: normal; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap; color: var(--navy, #142747); -webkit-text-stroke: 0; }
+.marquee__item span { padding: .18em .5em; background: linear-gradient(transparent 12%, rgba(201, 154, 67, .55) 12%, rgba(201, 154, 67, .55) 90%, transparent 90%); border-radius: 3px; }
+html[data-theme="dark"] .marquee__item { color: #F5F1E7; }
+html[data-theme="dark"] .marquee__item span { background: linear-gradient(transparent 12%, rgba(201, 154, 67, .4) 12%, rgba(201, 154, 67, .4) 90%, transparent 90%); }
 .marquee__item::after { content: "✦"; font-style: normal; -webkit-text-stroke: 0; color: var(--gold); font-size: .5em; margin-left: 16px; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
@@ -814,3 +817,94 @@ html.is-loading.is-leaving .preloader { opacity: 0; visibility: hidden; transiti
 @keyframes rf-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes rf-slide { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
 @media (prefers-reduced-motion: reduce) { .preloader__logo, .preloader__bar i { animation: none; } .preloader__bar i { width: 100%; } html.is-loading.is-leaving .preloader { transition: none; } }
+/* ── Floating WhatsApp button (bottom right; the back-to-top button sits just above it) ── */
+.wa-float { position: fixed; right: 18px; bottom: 18px; z-index: 56; display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box; width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--gold); box-shadow: 0 10px 28px -8px rgba(20, 39, 71, .55); font: 600 14px/1 var(--sans); transition: background-color .25s, color .25s, transform .3s var(--ease), box-shadow .3s; }
+.wa-float svg { width: 28px; height: 28px; flex: none; }
+.wa-float:hover { background: var(--gold); color: var(--navy); transform: translateY(-2px); }
+.wa-float:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.to-top { bottom: 86px; }
+html.is-loading .wa-float { display: none; }
+@media print { .wa-float { display: none; } }
+/* ══ Dark mode ═══════════════════════════════════════════════════════════
+   Switched with the sun/moon button in the header (choice is remembered in this browser).
+   Surfaces move to deep navy-black, text to soft ivory/slate; Heritage Gold, the navy header/footer
+   and all photos stay exactly as in the light theme. */
+html[data-theme="dark"] { color-scheme: dark; --white: #0B1424; --paper: #0B1424; --ivory: #101C31; --tint: #101C31; --ink: #D9DFEA; --slate: #9FAAC0; --line-light: #2B3B58; --dk-card: #15233B; --dk-head: #F5F1E7; }
+html[data-theme="dark"] body { background: var(--white); color: var(--ink); }
+
+/* headings and other text that was Primary Navy on a light surface */
+html[data-theme="dark"] :is(.big-title, .serif-xl, .statement, .cine-title, .vm2__text, .vm-card__text, .steps-list h3, .vlist .t, .alt-card h3, .principles h3, .quote-card blockquote p, .figure__big, .page-hero .statement, .pub-card__title, .ev-card__title, .prose h2, .prose h3, .prose blockquote, .aud-card h3, .principles--light h3, .scenario__title, .facts--contact dd, .apply-steps h3, .quote-card__who strong, .pub-card--cta .pub-card__title, .promise-line i, .flyer-card__body h2, .flyer-card__body h3, .flyer-card__pdf span, .field label, .vm-card, .promise, .ref-box, .vm-card--navy, .glow, .o-card, .d-card, .vm2__item, .alt-card, .contact-strip dd, .cine-final p.lead, .cine-band, .cine-final) { color: var(--dk-head); }
+html[data-theme="dark"] :is(.paper, .section-pad, .surface-light) :is(.serif-xl, .statement, .big-title, .cine-title) { color: var(--dk-head); }
+html[data-theme="dark"] :is(.paper, .surface-light) :is(.glow, .d-card), html[data-theme="dark"] :is(.paper, .surface-light) :is(.glow, .d-card):hover { color: var(--dk-head); }
+html[data-theme="dark"] .figures.surface-light .figure__big { color: var(--dk-head); }
+html[data-theme="dark"] :is(.big-title, .serif-xl, .statement) em, html[data-theme="dark"] :is(.paper, .section-pad, .surface-light) :is(.serif-xl em, .statement em, .big-title em, .cine-title i) { color: var(--gold); }
+html[data-theme="dark"] :is(.prose a, .field--check label a, .pub-card__title a:hover, .field:focus-within > label) { color: var(--gold); }
+html[data-theme="dark"] .pill:not(.pill--gold):not(.pill--outline), html[data-theme="dark"] .vm-card--navy .pill { background: var(--dk-card); color: var(--dk-head); }
+html[data-theme="dark"] .pub-card--cta .pub-card__title { color: var(--dk-head); }
+
+/* cards, panels and sections */
+html[data-theme="dark"] :is(.glow, .o-card, .d-card, .vm2__item, .alt-card, .quote-card, .pub-card--cta, .vm-card, .aud-card, .ev-card, .flyer-card, .contact-strip) { background: var(--dk-card); }
+html[data-theme="dark"] :is(.glow, .o-card, .d-card):hover, html[data-theme="dark"] :is(.paper, .surface-light) :is(.glow, .d-card):hover { background: #1B2D4A; }
+html[data-theme="dark"] :is(.paper, .surface-light) :is(.glow, .d-card) { background: var(--dk-card); }
+html[data-theme="dark"] :is(.flyer-card__media, .flyer-card__media img, .flyer-card__pdf) { background: #101C31; }
+html[data-theme="dark"] :is(.cine-band, .cine-final) { background: var(--ivory); }
+html[data-theme="dark"] .cine-final, html[data-theme="dark"] .cine-statement, html[data-theme="dark"] .contact-strip, html[data-theme="dark"] .home-map { border-color: var(--line-light); }
+html[data-theme="dark"] .marquee .marquee__item, html[data-theme="dark"] .marquee.paper .marquee__item { -webkit-text-stroke-color: rgba(245, 241, 231, .5); }
+
+/* outline buttons: light text on dark, back to navy on the gold hover sweep */
+html[data-theme="dark"] :is(.pill-btn--outline, .ev-card .circle-arrow), html[data-theme="dark"] :is(.paper, .section-pad, .surface-light, .page-hero, .final, .cine-statement, .cine-split, .cine-vm, .stories, .journey-wrap, .develop) :is(.pill-btn--outline-light, .pill-btn--outline-gold) { color: var(--dk-head); }
+html[data-theme="dark"] :is(.pill-btn--outline:hover, .ev-card:hover .circle-arrow, .vlist li a:hover .circle-arrow), html[data-theme="dark"] :is(.paper, .section-pad, .surface-light, .page-hero, .final, .cine-statement, .cine-split, .cine-vm, .stories, .journey-wrap, .develop) :is(.pill-btn--outline-light, .pill-btn--outline-gold):hover { color: #142747; }
+
+/* forms */
+html[data-theme="dark"] :is(.field input[type="text"], .field input[type="email"], .field input[type="tel"], .field textarea, .field select, .field input[type="file"]) { background: #0F1B30; color: #E8ECF3; }
+html[data-theme="dark"] .field input:focus, html[data-theme="dark"] .field textarea:focus, html[data-theme="dark"] .field select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px #2B3B58; }
+html[data-theme="dark"] .field ::placeholder { color: #8190A8; }
+
+/* homepage hero (white in the light theme) */
+html[data-theme="dark"] .lux-hero { background: var(--white); color: var(--ink); }
+html[data-theme="dark"] :is(.lux-title, .lux-count b, .lux-glass b) { color: var(--dk-head); }
+html[data-theme="dark"] .lux-lede { color: var(--ink); }
+html[data-theme="dark"] :is(.lux-count, .lux-glass small) { color: var(--slate); }
+html[data-theme="dark"] .lux-hero__slides { background: var(--ivory); border-color: var(--line-light); }
+html[data-theme="dark"] :is(.lux-btn--line, .lux-ctl) { background: var(--dk-card); color: var(--dk-head); border-color: var(--line-light); }
+html[data-theme="dark"] .lux-btn--line { border-color: var(--gold); }
+html[data-theme="dark"] :is(.lux-btn--line, .lux-ctl):hover { background: #C99A43; color: #142747; border-color: #C99A43; }
+html[data-theme="dark"] .lux-glass { background: var(--dk-card); border-color: var(--line-light); box-shadow: 0 26px 50px -34px rgba(0, 0, 0, .6); }
+html[data-theme="dark"] .lux-glass__item + .lux-glass__item { border-left-color: var(--line-light); }
+html[data-theme="dark"] .lux-glass__item:hover .lux-glass__icon { background: #C99A43; color: #142747; }
+html[data-theme="dark"] .lux-dot::before { background: #9FAAC0; }
+
+/* loading screen and floating buttons */
+html[data-theme="dark"] .preloader { background: #0B1424; }
+html[data-theme="dark"] .preloader__bar { background: #2B3B58; }
+html[data-theme="dark"] .wa-float { border-color: var(--gold); background: #15233B; }
+html[data-theme="dark"] .wa-float:hover { background: var(--gold); color: #142747; }
+html[data-theme="dark"] .site-footer { background: #0F1B30; }
+
+/* theme toggle (header) */
+.site-header__actions { display: flex; align-items: center; gap: 12px; }
+@media (min-width: 1100px) { .site-header__actions { justify-self: end; } }
+@media (max-width: 1099px) { .site-header__actions { margin-left: auto; } .menu-toggle { margin-left: 0; } }
+.theme-toggle { display: inline-grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 1px solid #E7EAF0; background: transparent; color: #FFFFFF; cursor: pointer; transition: background-color .3s, color .3s, border-color .3s, transform .35s var(--ease); }
+.theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .i-sun { display: none; }
+html[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+.theme-toggle:hover { background: #C99A43; color: #142747; border-color: #C99A43; transform: rotate(-12deg); }
+.theme-toggle:focus-visible { outline: 3px solid #C99A43; outline-offset: 3px; }
+html[data-theme="dark"] .vlist .empty { color: var(--slate); border-bottom-color: var(--line-light); }
+html[data-theme="dark"] .vlist .empty a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }html[data-theme="dark"] .slash-tabs button { color: rgba(217, 223, 234, .6); }
+html[data-theme="dark"] .slash-tabs button:hover, html[data-theme="dark"] .slash-tabs button[aria-pressed="true"] { color: var(--gold); }
+/* Photo cards ("What we develop", "How Rockford teaches"): the picture fills the card, text sits on a shade at the bottom.
+   Cards without a picture keep the plain style. The doubled class and `html` outrank the light and dark theme card colours. */
+.card-photo { position: absolute; inset: 0; z-index: -2; }
+.card-photo .ph { position: absolute; inset: 0; border-radius: 0; }
+.card-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(14, 29, 54, .94) 0%, rgba(14, 29, 54, .78) 30%, rgba(14, 29, 54, 0) 66%); pointer-events: none; }
+.card-photo .stock-label { top: 10px; bottom: auto; right: 10px; }
+.card-with-photo:hover .ph__img { transform: scale(1.05); }
+html .card-with-photo.card-with-photo:has(> .card-photo) { justify-content: flex-end; gap: 6px; width: 100%; min-width: 0; aspect-ratio: 3 / 2; min-height: 340px; padding: clamp(22px, 2.4vw, 34px); color: #fff; }
+html .card-with-photo.card-with-photo:has(> .card-photo) :is(.glow__num, .d-card__num) { margin-bottom: 0; font-size: clamp(2rem, 3vw, 2.6rem); color: #E7BE6A; }
+html .card-with-photo.card-with-photo:has(> .card-photo) h3 { margin-top: 4px; color: #fff; }
+html .card-with-photo.card-with-photo:has(> .card-photo) p { color: rgba(255, 255, 255, .86); }
+/* Two across on wide screens, so the landscape pictures are not cut down to a narrow strip. */
+@media (min-width: 1080px) { :is(.glow-grid, .d-cards):has(.card-photo) { grid-template-columns: repeat(2, 1fr); } }

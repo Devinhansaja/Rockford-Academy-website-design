@@ -59,6 +59,34 @@ test('all public pages respond', async () => {
   for (const p of ['/nope', '/programmes/draft-prog', '/news/missing', '/careers/missing']) assert.strictEqual((await fetch(BASE + p)).status, 404, p);
 });
 
+test('confirmed contact details appear on the contact page', async () => {
+  const html = await (await fetch(BASE + '/contact')).text();
+  for (const t of ['No 49, Nallawatte Rd, Maharagama', '011 2 83 83 03', 'tel:0112838303', '+94 74 078 8755', 'href="https://www.rockfordedu.com"']) {
+    assert.ok(html.includes(t), `contact page should include ${t}`);
+  }
+});
+
+test('home page: only the new pictures, no stats strip, no picture used twice', async () => {
+  const html = await (await fetch(BASE + '/')).text();
+  assert.ok(!html.includes('images.unsplash.com'), 'the old stock photos are gone');
+  assert.ok(!html.includes('Journey stages') && !html.includes('figures__row'), 'the 06 / 04 / 01 strip is removed');
+  const shown = [...html.matchAll(/ src="\/assets\/photos\/([\w-]+)\.webp"/g)].map((m) => m[1]);
+  assert.equal(new Set(shown).size, shown.length, 'the home page shows no picture twice');
+  const { DEFAULTS, PHOTO } = require('../src/settings');
+  const all = Object.values(PHOTO).map((p) => p.src);
+  assert.equal(new Set(all).size, all.length, 'no picture is defined twice');
+  for (const src of all) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'public', src)), `${src} exists`);
+  const slots = [...DEFAULTS.hero_slides, ...Object.values(DEFAULTS.images).flat()].map((p) => p.src).filter(Boolean);
+  assert.equal(new Set(slots).size, slots.length, 'no slot reuses another slot’s picture');
+});
+
+test('programmes page keeps a single call to action at the bottom', async () => {
+  const html = await (await fetch(BASE + '/programmes')).text();
+  assert.equal((html.match(/Talk to our team/g) || []).length, 0, 'no "Talk to our team" button above the programme list');
+  assert.equal((html.match(/Get in touch/g) || []).length >= 1, true);
+  assert.ok(html.lastIndexOf('Get in touch') > html.indexOf('pub-grid'), 'the call to action comes after the programmes');
+});
+
 test('content rules: drafts, expiry, consent, escaping, structured data', async () => {
   const home = await (await fetch(BASE + '/')).text();
   assert.ok(home.includes('Communication Foundations') && !home.includes('Draft Programme'));

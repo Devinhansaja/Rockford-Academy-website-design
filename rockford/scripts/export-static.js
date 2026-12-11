@@ -108,6 +108,8 @@ function seedDemo() {
     ['Build and maintain programme timetables and venue bookings', 'Coordinate tutors, resources and equipment for each session', 'Be the first point of contact for learner questions and feedback', 'Prepare attendance, progress and completion reports', 'Plan intake dates and learner events with the management team'],
     ['Degree or diploma in management, education or a related field', '2+ years’ experience coordinating programmes, events or courses', 'Strong planning, time-management and problem-solving skills', 'Confident with spreadsheets and scheduling tools', 'Excellent communication with learners, parents and staff']);
 
+  require('./demo-programmes').seedProgrammes(q, now); // draft programme listings (see that file)
+
   const d = new Date(); const sub = `flyers/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   const assets = path.join(__dirname, 'demo-assets');
   const files = [];

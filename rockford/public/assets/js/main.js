@@ -309,4 +309,22 @@
     if (heroImg && !heroImg.complete) { heroImg.addEventListener('load', play); heroImg.addEventListener('error', play); setTimeout(play, 900); }
     else play();
   }
+
+  /* Dark mode toggle: the saved choice is applied in <head> before first paint; this handles the button. */
+  (function () {
+    var btn = $('[data-theme-toggle]');
+    if (!btn) return;
+    function sync() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    btn.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') !== 'dark';
+      if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+      try { localStorage.setItem('rf_theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode: choice just isn't remembered */ }
+      sync();
+    });
+    sync();
+  })();
 })();

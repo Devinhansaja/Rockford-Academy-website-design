@@ -15,6 +15,7 @@ const orgLd = (s) => {
   const o = { '@context': 'https://schema.org', '@type': s.contact_address ? ['EducationalOrganization', 'LocalBusiness'] : 'EducationalOrganization', name: s.site_name, slogan: s.tagline, description: s.seo_default_description, areaServed: { '@type': 'Country', name: 'Sri Lanka' } };
   if (config.siteUrl) o.url = config.siteUrl;
   if (s.contact_phone) o.telephone = s.contact_phone;
+  if (!config.siteUrl && /^https:\/\//.test(s.website_url || '')) o.url = s.website_url;
   if (s.contact_email) o.email = s.contact_email;
   if (s.contact_address) o.address = { '@type': 'PostalAddress', streetAddress: s.contact_address.replace(/\n/g, ', '), addressCountry: 'LK' };
   const sameAs = (s.social || []).map((x) => x.url).filter((u) => /^https:/.test(u || ''));
