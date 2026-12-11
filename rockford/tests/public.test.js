@@ -61,7 +61,7 @@ test('all public pages respond', async () => {
 
 test('confirmed contact details appear on the contact page', async () => {
   const html = await (await fetch(BASE + '/contact')).text();
-  for (const t of ['No 49, Nallawatte Rd, Maharagama', '011 2 83 83 03', 'tel:0112838303', '+94 74 078 8755', 'href="https://www.rockfordedu.com"']) {
+  for (const t of ['No:49, Nallawatte Rd, Maharagama', '011 283 8303', 'tel:0112838303', 'mailto:info@rockfordedu.com', '+94 74 078 8755', 'href="https://www.rockfordedu.com"']) {
     assert.ok(html.includes(t), `contact page should include ${t}`);
   }
 });

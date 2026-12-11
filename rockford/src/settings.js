@@ -47,12 +47,12 @@ const DEFAULTS = {
   logo_url: '', // empty = built-in wordmark until the approved logo is uploaded
 
   // Contact (only confirmed details; empty = hidden)
-  contact_address: 'No 49, Nallawatte Rd, Maharagama',
-  contact_phone: '011 2 83 83 03',
+  contact_address: 'No:49, Nallawatte Rd, Maharagama',
+  contact_phone: '011 283 8303',
   contact_phone2: '+94 74 078 8755', // optional second telephone (mobile)
   website_url: 'https://www.rockfordedu.com',
   contact_whatsapp: '94740788755', // international format digits (no + or leading 0), e.g. 94771234567
-  contact_email: '',
+  contact_email: 'info@rockfordedu.com',
   careers_email: '',
   admissions_email: '',
   opening_hours: '',

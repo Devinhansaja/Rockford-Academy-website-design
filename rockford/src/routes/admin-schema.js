@@ -325,7 +325,7 @@ const SECTIONS = [
     description: 'Only enter confirmed details. Anything left blank is hidden on the website.',
     fields: [
       { name: 'contact_address', label: 'Address', type: 'textarea', rows: 3, maxlength: 400 },
-      { name: 'contact_phone', label: 'Telephone', maxlength: 40, placeholder: '011 2 83 83 03' },
+      { name: 'contact_phone', label: 'Telephone', maxlength: 40, placeholder: '011 283 8303' },
       { name: 'contact_phone2', label: 'Second telephone (optional)', maxlength: 40, placeholder: '+94 74 078 8755' },
       { name: 'website_url', label: 'Website address', maxlength: 200, placeholder: 'https://www.rockfordedu.com', hint: 'Must start with https://' },
       { name: 'contact_whatsapp', label: 'WhatsApp number', maxlength: 20, hint: 'International format, digits only, e.g. 94771234567 (no + or leading 0).' },
